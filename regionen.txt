@@ -35,3 +35,6 @@ usa-sued        north-america/us-south                                          
 usa-west        north-america/us-west,north-america/us-pacific                      US
 mittelamerika   north-america/mexico,central-america                                 MX BZ GT SV HN NI CR PA CU JM HT DO BS US FR AG AI AW BB BQ CW DM GD KN KY LC MS SX TC TT VC VG
 suedamerika     south-america                                                       AR BO BR CL CO EC GY PY PE SR UY VE FK FR
+
+# Australien und Neuseeland (gpxart.com #82); Neuseeland reicht mit den Chathaminseln über die Datumsgrenze.
+ozeanien        australia-oceania/australia,australia-oceania/new-zealand           AU NZ
