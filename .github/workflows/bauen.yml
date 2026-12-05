@@ -57,6 +57,8 @@ jobs:
       # Je Auszug die Datei hinter <Auszug>-latest.osm.pbf, z. B. dach-261018.osm.pbf. Alle Auszüge bekommen das
       # älteste Datum darunter (Geofabrik aktualisiert die Auszüge nacheinander und hält ältere Tage eine Woche vor),
       # damit die Daten aller Regionen vom selben Tag sind. regionen.lst hat eine Zeile „Region Auszug“ je Auszug.
+      # Seit Dezember 2026 liegt jeder Auszug in einem eigenen Ordner (europe/dach/dach-latest.osm.pbf), die alten
+      # Pfade leiten mit 301 dorthin weiter; darum folgt jedes curl Weiterleitungen und nimmt die letzte Antwort.
       - name: Version
         id: version
         env:
@@ -66,8 +68,8 @@ jobs:
           [ -s regionen.lst ] || { echo "::error::keine Regionen in regionen.txt"; exit 1; }
           datum=
           while read -r name auszug; do
-            datei=$(curl -fsSI "$GEOFABRIK/$auszug-latest.osm.pbf" | tr -d '\r' \
-              | awk 'tolower($1) == "location:" { print $2 }' | xargs basename)
+            datei=$(curl -fsSIL "$GEOFABRIK/$auszug-latest.osm.pbf" | tr -d '\r' \
+              | awk 'tolower($1) == "location:" { ziel = $2 } END { print ziel }' | xargs basename)
             [[ $datei =~ -([0-9]{6})\.osm\.pbf$ ]] || { echo "::error::$auszug: unerwartet $datei"; exit 1; }
             echo "$name: $datei"
             [ -z "$datum" ] || [ "${BASH_REMATCH[1]}" -lt "$datum" ] && datum=${BASH_REMATCH[1]}
@@ -75,7 +77,7 @@ jobs:
           regionen=$(while read -r name auszug; do
             datei="$(basename "$auszug")-$datum.osm.pbf"
             url="$GEOFABRIK/$(dirname "$auszug")/$datei"
-            groesse=$(curl -fsSI "$url" | tr -d '\r' | awk 'tolower($1) == "content-length:" { print $2 }')
+            groesse=$(curl -fsSIL "$url" | tr -d '\r' | awk 'tolower($1) == "content-length:" { n = $2 } END { print n }')
             [ -n "$groesse" ] || { echo "::error::$url fehlt" >&2; exit 1; }
             jq -cn --arg name "$name" --arg auszug "$auszug" --arg url "$url" --arg datei "$datei" \
               --argjson groesse "$groesse" '$ARGS.named'
@@ -115,7 +117,7 @@ jobs:
         run: |
           while read -r name auszug; do
             mkdir -p "umrisse/$(dirname "$auszug")"
-            curl -fsS --retry 3 -o "umrisse/$auszug.poly" "$GEOFABRIK/$auszug.poly"
+            curl -fsSL --retry 3 -o "umrisse/$auszug.poly" "$GEOFABRIK/$auszug.poly"
           done < regionen.lst
           cp regionen.txt umrisse/
           find umrisse -name '*.poly' | sort
@@ -198,7 +200,7 @@ jobs:
           [ -x /usr/bin/time ] || sudo apt-get install -y -qq time
           mkdir -p auszug
           jq -r '.[] | "\(.url) \(.datei)"' <<< "$AUSZUEGE" | while read -r url datei; do
-            pruefsumme=$(curl -fsS --retry 3 "$url.md5" | cut -d' ' -f1)
+            pruefsumme=$(curl -fsSL --retry 3 "$url.md5" | cut -d' ' -f1)
             curl -fsSL --retry 3 -o "auszug/$datei" "$url"
             echo "$pruefsumme  auszug/$datei" | md5sum -c -
           done
