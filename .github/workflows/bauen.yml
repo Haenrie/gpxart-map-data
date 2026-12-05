@@ -117,7 +117,7 @@ jobs:
         run: |
           while read -r name auszug; do
             mkdir -p "umrisse/$(dirname "$auszug")"
-            curl -fsSL --retry 3 -o "umrisse/$auszug.poly" "$GEOFABRIK/$auszug.poly"
+            curl -fsSL --retry 5 --retry-all-errors --retry-delay 30 -o "umrisse/$auszug.poly" "$GEOFABRIK/$auszug.poly"
           done < regionen.lst
           cp regionen.txt umrisse/
           find umrisse -name '*.poly' | sort
@@ -200,8 +200,8 @@ jobs:
           [ -x /usr/bin/time ] || sudo apt-get install -y -qq time
           mkdir -p auszug
           jq -r '.[] | "\(.url) \(.datei)"' <<< "$AUSZUEGE" | while read -r url datei; do
-            pruefsumme=$(curl -fsSL --retry 3 "$url.md5" | cut -d' ' -f1)
-            curl -fsSL --retry 3 -o "auszug/$datei" "$url"
+            pruefsumme=$(curl -fsSL --retry 5 --retry-all-errors --retry-delay 30 "$url.md5" | cut -d' ' -f1)
+            curl -fsSL --retry 5 --retry-all-errors --retry-delay 30 -o "auszug/$datei" "$url"
             echo "$pruefsumme  auszug/$datei" | md5sum -c -
           done
           ls -l auszug
