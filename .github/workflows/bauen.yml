@@ -172,7 +172,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 300 # Geofabrik kann sehr langsam sein: am 1.11.2026 gut 2½ Stunden für dach
     strategy:
-      fail-fast: true
+      # Geofabrik lehnt einzelne Runner ab (Dezember 2026: curl 7 über Minuten, die übrigen laden normal). Dann laufen
+      # die anderen weiter, und „Re-run failed jobs“ holt den einen auf einem anderen Runner nach.
+      fail-fast: false
       matrix:
         region: ${{ fromJSON(needs.plan.outputs.regionen) }}
     env:
