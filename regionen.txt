@@ -14,7 +14,7 @@ dach            europe/dach                                                     
 # Monaco und Andorra fehlen im Auszug von Frankreich (Monaco liegt im Umriss, Andorra nur am Rand).
 france          europe/france,europe/monaco,europe/andorra                          FR MC AD
 italia          europe/italy,europe/malta                                           IT SM VA MT
-iberia          europe/spain,europe/portugal,europe/azores                          ES PT GI
+iberia          europe/spain,europe/portugal,europe/azores,africa/canary-islands    ES PT GI
 britain         europe/britain-and-ireland,europe/isle-of-man,europe/guernsey-jersey GB IE IM GG JE
 benelux         europe/netherlands,europe/belgium,europe/luxembourg                 NL BE LU
 polska          europe/poland                                                       PL
@@ -24,3 +24,14 @@ mitte           europe/czech-republic,europe/slovakia,europe/hungary,europe/slov
 suedosten       europe/croatia,europe/bosnia-herzegovina,europe/serbia,europe/montenegro,europe/kosovo,europe/albania,europe/macedonia,europe/greece,europe/bulgaria,europe/romania,europe/moldova HR BA RS ME XK AL MK GR BG RO MD
 osten           europe/ukraine,europe/belarus                                       UA BY
 tuerkei         europe/turkey,europe/georgia,europe/cyprus                          TR GE CY
+
+# Amerika (gpxart.com #82): die USA in den Teilauszügen von Geofabrik (us-latest hat 12 GB), us-pacific sind Alaska
+# und Hawaii. Puerto Rico, Guadeloupe, Martinique und Französisch-Guayana liegen in keinem
+# Sammelauszug, sie kommen zum Nachbarn.
+kanada          north-america/canada,north-america/greenland                        CA GL
+usa-nordost     north-america/us-northeast                                          US
+usa-mittelwest  north-america/us-midwest                                            US
+usa-sued        north-america/us-south                                              US
+usa-west        north-america/us-west,north-america/us-pacific                      US
+mittelamerika   north-america/mexico,central-america,north-america/us/puerto-rico,europe/france/guadeloupe,europe/france/martinique MX BZ GT SV HN NI CR PA CU JM HT DO BS US FR
+suedamerika     south-america,europe/france/guyane                                  AR BO BR CL CO EC GY PY PE SR UY VE FK FR
