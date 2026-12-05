@@ -26,12 +26,12 @@ osten           europe/ukraine,europe/belarus                                   
 tuerkei         europe/turkey,europe/georgia,europe/cyprus                          TR GE CY
 
 # Amerika (gpxart.com #82): die USA in den Teilauszügen von Geofabrik (us-latest hat 12 GB), us-pacific sind Alaska
-# und Hawaii. Puerto Rico, Guadeloupe, Martinique und Französisch-Guayana liegen in keinem
-# Sammelauszug, sie kommen zum Nachbarn.
+# und Hawaii. central-america enthält die ganze Karibik bis Trinidad mit Puerto Rico, Guadeloupe und Martinique,
+# south-america auch Französisch-Guayana; deren Orte bringen FR und US mit.
 kanada          north-america/canada,north-america/greenland                        CA GL
 usa-nordost     north-america/us-northeast                                          US
 usa-mittelwest  north-america/us-midwest                                            US
 usa-sued        north-america/us-south                                              US
 usa-west        north-america/us-west,north-america/us-pacific                      US
-mittelamerika   north-america/mexico,central-america,north-america/us/puerto-rico,europe/france/guadeloupe,europe/france/martinique MX BZ GT SV HN NI CR PA CU JM HT DO BS US FR
-suedamerika     south-america,europe/france/guyane                                  AR BO BR CL CO EC GY PY PE SR UY VE FK FR
+mittelamerika   north-america/mexico,central-america                                 MX BZ GT SV HN NI CR PA CU JM HT DO BS US FR AG AI AW BB BQ CW DM GD KN KY LC MS SX TC TT VC VG
+suedamerika     south-america                                                       AR BO BR CL CO EC GY PY PE SR UY VE FK FR
