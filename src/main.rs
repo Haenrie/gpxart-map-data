@@ -21,7 +21,7 @@ Aufruf: wegegraph <ausgabe-ordner> [<x0>-<x1> <y0>-<y1>] <eingabe.osm.pbf>...
 
 In einem Stück: Baut den Wegegraphen (Format 2, alle Fortbewegungsarten) für alle z12-Kacheln x0..=x1, y0..=y1,
 ohne Bereich für alle Kacheln mit Wegen, und schreibt sie als <ausgabe-ordner>/12/<x>/<y>.bin. Kacheln ohne Wege
-entfallen. Mit „orte“ entsteht stattdessen das Ortsverzeichnis (Format 1) als <ausgabe-ordner>/index.json und
+entfallen. Mit „orte“ entsteht stattdessen das Ortsverzeichnis (Format 2) als <ausgabe-ordner>/index.json und
 <ausgabe-ordner>/<teil>.json, mit Bereichen nur für die Orte in diesen Kacheln. Mehrere Eingabedateien werden
 zusammengeführt.
 
