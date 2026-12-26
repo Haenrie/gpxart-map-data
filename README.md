@@ -3,9 +3,9 @@
 Builder für den **Wegegraphen** von [gpxart.com](https://gpxart.com), dem Planer für Strava-Art: Er liest
 OpenStreetMap-Daten (`.osm.pbf`) und schreibt das Wegenetz als z12-Kacheln, in denen der Planer im Browser Routen
 rechnet. Dazu baut er das **Ortsverzeichnis** für die Ortssuche im Planer (Städte, Orte, Dörfer und Stadtteile). Jedes
-Quartal baut ein GitHub-Actions-Lauf hier alle [Regionen](#regionen) (ganz Europa ohne Russland, in 13 Regionen), jede
-aus ihren eigenen Geofabrik-Auszügen, und veröffentlicht Kacheln und Ortsverzeichnis als
-[Release](https://github.com/Haenrie/gpxart-map-data/releases); gpxart.com liefert sie von dort aus.
+Quartal baut ein GitHub-Actions-Lauf hier alle [Regionen](#regionen) (Europa ohne Russland, Amerika, Australien und
+Neuseeland, zusammen 21 Regionen), jede aus ihren eigenen Geofabrik-Auszügen, und veröffentlicht Kacheln und
+Ortsverzeichnis als [Release](https://github.com/Haenrie/gpxart-map-data/releases); gpxart.com liefert sie von dort aus.
 
 Hier liegt nur der Builder. Website, Router und Suche von gpxart.com sind nicht öffentlich.
 
@@ -26,7 +26,7 @@ Beiträge von außen (Pull Requests) nehme ich derzeit nicht an.
 | `src/` | Builder (Rust): PBF lesen (`pbf.rs`), Regeln je Fortbewegungsart (`rules.rs`), Kacheln schneiden (`tiling.rs`), Kachel-Datei schreiben (`format.rs`), Ortsverzeichnis (`orte.rs`), Regionen und ihre Umrisse (`regionen.rs`, `flaeche.rs`), Randwege zwischen Regionen (`randwege.rs`) |
 | `tests/` | `cargo test`: winzige OSM-Ausschnitte, gebaut und nach den Format-Dokumenten gelesen |
 | [`docs/wegegraph-format.md`](docs/wegegraph-format.md) | Kachelformat (Version 2), der Vertrag zwischen Builder und Router; diese Fassung ist maßgeblich |
-| [`docs/ortsverzeichnis-format.md`](docs/ortsverzeichnis-format.md) | Format des Ortsverzeichnisses (Version 1) und welche Orte hineinkommen; maßgeblich |
+| [`docs/ortsverzeichnis-format.md`](docs/ortsverzeichnis-format.md) | Format des Ortsverzeichnisses (Version 2) und welche Orte hineinkommen; maßgeblich |
 | [`.github/workflows/bauen.yml`](.github/workflows/bauen.yml) | Vierteljährlicher Bau aller Regionen als Release |
 | [`.github/workflows/tests.yml`](.github/workflows/tests.yml) | `cargo test` bei jedem Push und Pull Request |
 
@@ -52,7 +52,7 @@ target/release/wegegraph orte orte/2026-10-18/orte dach-latest.osm.pbf
 target/release/wegegraph orte orte/test 2169-2173 1421-1424 2200-2201 1342-1343 oberbayern.osm.pbf berlin.osm.pbf
 
 # je Region (wie der vierteljährliche Lauf, siehe „Regionen“); Umrisse von Geofabrik nach umrisse/<Auszug>.poly
-curl --create-dirs -o umrisse/europe/dach.poly https://download.geofabrik.de/europe/dach.poly  # ebenso france, monaco, andorra
+curl -L --create-dirs -o umrisse/europe/dach.poly https://download.geofabrik.de/europe/dach.poly  # ebenso france, monaco, andorra
 target/release/wegegraph regionen regionen.txt umrisse                               # prüft Liste und Umrisse
 target/release/wegegraph randwege regionen.txt umrisse dach rand dach.osm.pbf        # schreibt rand/dach-france.rand
 target/release/wegegraph randwege regionen.txt umrisse france rand france.osm.pbf monaco.osm.pbf andorra.osm.pbf
@@ -79,7 +79,8 @@ einem Stück, und die Welt in Regionen (nächster Abschnitt).
 Ein Rechner hat zu wenig Speicher und Platte für Europa oder die Welt in einem Stück (der Builder hält einen Auszug
 ganz im Speicher, für DACH 6,4 GiB; der öffentliche Runner hat 16 GB RAM und ≈ 14 GB Platte, freiräumbar auf ≈ 31 GB).
 Darum baut jeder Lauf **jede Region für sich** aus ihren eigenen Geofabrik-Auszügen, als eigener Job
-(gpxart.com ADR 0003). [`regionen.txt`](regionen.txt) listet sie:
+(gpxart.com ADR 0003). [`regionen.txt`](regionen.txt) listet sie, heute 21 (13 in Europa, 7 in Amerika, 1 für Australien
+und Neuseeland) aus 58 Auszügen; zwei Zeilen daraus:
 
 ```
 dach     europe/dach                                   DE AT CH LI
@@ -89,9 +90,9 @@ france   europe/france,europe/monaco,europe/andorra    FR MC AD
 Je Zeile Name (für Dateien und Release), die Pfade der Auszüge bei Geofabrik (mit Komma getrennt) und die Staaten
 (ISO 3166-1), deren Orte die Region ins Ortsverzeichnis bringt. **Für eine weitere Region genügt eine Zeile**; Umrisse
 und Auszüge holt der Lauf selbst. Eine Region ist ein Land, ein Sammelauszug von Geofabrik (`dach`) oder eine Gruppe
-kleiner Nachbarländer (z. B. das Baltikum), so groß, dass ihre Auszüge zusammen in den Speicher passen (bis etwa
-10 GB PBF; große Länder in den Teilauszügen, die Geofabrik anbietet). Kleine Nachbarn zusammen sparen Jobs und
-Randwege. Der Umriss einer Region ist die Vereinigung der Umrisse ihrer Auszüge.
+kleiner Nachbarländer (z. B. das Baltikum), so groß, dass ihre Auszüge zusammen in den Speicher passen
+(Messwerte unter „Größen und Grenzen“; große Länder in den Teilauszügen, die Geofabrik anbietet). Kleine Nachbarn
+zusammen sparen Jobs und Randwege. Der Umriss einer Region ist die Vereinigung der Umrisse ihrer Auszüge.
 
 Regionen überlappen sich **nur am Rand**. `wegegraph regionen` (im Lauf vor allem anderen) bricht ab, wenn eine Region
 zu mehr als der Hälfte in anderen liegt: Ihre Wege würden doppelt gelesen. Das wäre nicht falsch (doppelte Wege zählen
@@ -189,7 +190,7 @@ LIZENZ.txt                      ODbL-Vermerk und Quellen
 
 Ausliefern heißt also: `SHA256SUMS` prüfen, jedes Archiv aus `wegegraph.json` → `archive` (oder einfach jedes `*.tar.gz`)
 in einen Ordner entpacken, `<Version>/` hochladen und zuletzt `aktuell.json` umstellen. Mit einer weiteren Region
-kommt nur ein Archiv dazu. Jedes Archiv bleibt unter 2 GiB (eine Region mit ≈ 10 GB PBF hat ≈ 1 GB gepackt), ein
+kommt nur ein Archiv dazu. Jedes Archiv bleibt unter 2 GiB (das größte, `suedamerika`, hat 1,02 GB bei 4,18 GB PBF), ein
 Release unter den 1 000 Dateien von GitHub (die Welt in Geofabrik-Ländern sind ≈ 200 Regionen). Die frühere Grenze von
 20 000 Dateien gilt nicht mehr (gpxart.com liefert aus R2 aus, gpxart.com #84). Releases bis `2026-10-18-…` hatten
 nur `wegegraph.tar.gz` (DACH, mit Zeiger und Lizenz) und `ortsverzeichnis.tar.gz`.
@@ -198,28 +199,40 @@ gpxart.com holt jedes Quartal das neueste Release ab und liefert es aus; dieses 
 
 ## Größen und Grenzen (gemessen)
 
-**Ganz Europa** ohne Russland, Probelauf auf GitHub Actions (Branch `probelauf/europa`, Lauf 41047593278, Auszüge vom
-28.10.2026) mit 45 Auszügen in 13 Regionen: alle Jobs grün, **44 min für alles**, kein Job über 6,6 GiB Speicher.
+**Alle 21 Regionen**, Release `2026-12-04-ab15b4a` (Auszüge vom 4.12.2026, Werte aus dessen `wegegraph.json`):
 
 | Region | Auszüge | Kacheln | Größe, gepackt | größte Kachel | Randwege (Schritt 1) | Kacheln (Schritt 2) |
 |---|---|---|---|---|---|---|
-| `dach` | 6,26 GB | 12 853 | 1 231 MB, 657 MB | 1,38 MB | 5:42, 6,6 GiB | 8:27, 6,6 GiB |
-| `france` (+ Monaco, Andorra) | 5,11 GB | 14 022 | 967 MB, 525 MB | 1,83 MB | 4:01, 5,2 GiB | 4:19, 5,2 GiB |
-| `norden` (NO, SE, DK, FI, IS, FO) | 3,66 GB | 65 478 | 751 MB, 417 MB | 1,01 MB | 2:31, 3,1 GiB | 3:24, 3,2 GiB |
-| `britain` (GB, IE, IM, GG, JE) | 2,64 GB | 12 587 | 560 MB, 311 MB | 1,28 MB | 2:04, 3,1 GiB | 2:13, 3,1 GiB |
-| `italia` (+ Malta) | 2,26 GB | 8 659 | 605 MB, 324 MB | 1,44 MB | 1:54, 3,3 GiB | 2:47, 3,3 GiB |
-| `benelux` | 2,15 GB | 2 030 | 209 MB, 115 MB | 1,10 MB | 1:40, 1,1 GiB | 1:41, 1,4 GiB |
-| `polska` | 2,11 GB | 9 013 | 393 MB, 215 MB | 1,59 MB | 1:48, 2,1 GiB | 2:23, 2,1 GiB |
-| `iberia` (ES, PT, Azoren) | 1,94 GB | 13 719 | 799 MB, 423 MB | 1,86 MB | 1:30, 4,1 GiB | 2:17, 4,1 GiB |
-| `mitte` (CZ, SK, HU, SI) | 1,94 GB | 5 658 | 340 MB, 183 MB | 1,16 MB | 1:06, 1,4 GiB | 1:42, 1,9 GiB |
-| `suedosten` (11 Länder) | 1,71 GB | 18 304 | 632 MB, 343 MB | 1,11 MB | 0:53, 2,6 GiB | 2:03, 2,7 GiB |
-| `osten` (UA, BY) | 1,23 GB | 21 346 | 323 MB, 179 MB | 0,91 MB | 0:54, 1,3 GiB | 1:15, 1,4 GiB |
-| `tuerkei` (+ Georgien, Zypern) | 0,79 GB | 16 674 | 425 MB, 232 MB | 0,83 MB | 0:28, 1,8 GiB | 0:43, 2,0 GiB |
-| `baltikum` | 0,49 GB | 6 838 | 107 MB, 60 MB | 0,76 MB | 0:20, 0,4 GiB | 0:27, 0,5 GiB |
-| zusammen | 32,3 GB | 207 181 | 7,34 GB, 3,99 GB | | | |
+| `dach` | 6,30 GB | 12 853 | 1 234 MB, 659 MB | 1,39 MB | 5:19, 6,6 GiB | 6:26, 6,7 GiB |
+| `france` (+ Monaco, Andorra) | 5,13 GB | 14 016 | 973 MB, 528 MB | 1,84 MB | 4:04, 5,2 GiB | 4:57, 5,2 GiB |
+| `italia` (+ Malta) | 2,27 GB | 8 661 | 606 MB, 325 MB | 1,44 MB | 1:23, 3,3 GiB | 2:07, 3,3 GiB |
+| `iberia` (ES, PT, Azoren, Kanaren) | 2,02 GB | 14 048 | 823 MB, 436 MB | 1,87 MB | 1:54, 4,2 GiB | 2:31, 4,2 GiB |
+| `britain` (GB, IE, IM, GG, JE) | 2,66 GB | 12 585 | 562 MB, 312 MB | 1,28 MB | 2:30, 3,1 GiB | 2:07, 3,1 GiB |
+| `benelux` | 2,16 GB | 2 030 | 210 MB, 116 MB | 1,11 MB | 1:29, 1,1 GiB | 1:45, 1,4 GiB |
+| `polska` | 2,13 GB | 9 013 | 395 MB, 216 MB | 1,59 MB | 1:23, 2,1 GiB | 2:19, 2,1 GiB |
+| `norden` (NO, SE, DK, FI, IS, FO) | 3,81 GB | 65 513 | 756 MB, 419 MB | 1,06 MB | 2:16, 3,1 GiB | 2:11, 3,3 GiB |
+| `baltikum` | 0,49 GB | 6 838 | 107 MB, 61 MB | 0,76 MB | 0:17, 0,4 GiB | 0:20, 0,5 GiB |
+| `mitte` (CZ, SK, HU, SI) | 1,95 GB | 5 658 | 342 MB, 184 MB | 1,17 MB | 1:14, 1,4 GiB | 1:39, 1,9 GiB |
+| `suedosten` (11 Länder) | 1,72 GB | 18 304 | 634 MB, 344 MB | 1,11 MB | 1:09, 2,6 GiB | 1:28, 2,7 GiB |
+| `osten` (UA, BY) | 1,24 GB | 21 346 | 324 MB, 180 MB | 0,91 MB | 0:56, 1,3 GiB | 1:15, 1,4 GiB |
+| `tuerkei` (+ Georgien, Zypern) | 0,80 GB | 16 640 | 426 MB, 232 MB | 0,83 MB | 0:28, 1,8 GiB | 0:57, 2,0 GiB |
+| `kanada` (+ Grönland) | 6,53 GB | 78 065 | 468 MB, 253 MB | 1,54 MB | 2:09, 2,2 GiB | 3:26, 2,2 GiB |
+| `usa-nordost` | 1,82 GB | 8 861 | 512 MB, 280 MB | 1,39 MB | 1:36, 2,8 GiB | 1:39, 3,0 GiB |
+| `usa-mittelwest` | 2,55 GB | 38 891 | 963 MB, 526 MB | 1,61 MB | 2:05, 4,9 GiB | 2:19, 4,9 GiB |
+| `usa-sued` | 4,18 GB | 35 541 | 1 513 MB, 828 MB | 1,98 MB | 3:15, 7,9 GiB | 5:44, 7,9 GiB |
+| `usa-west` (+ Alaska, Hawaii) | 3,62 GB | 67 121 | 1 284 MB, 694 MB | 1,50 MB | 3:42, 6,3 GiB | 4:48, 6,3 GiB |
+| `mittelamerika` (Mexiko bis Panama, Karibik) | 1,45 GB | 32 634 | 678 MB, 365 MB | 0,79 MB | 1:16, 2,8 GiB | 1:20, 2,8 GiB |
+| `suedamerika` | 4,18 GB | 154 050 | 1 882 MB, 1 025 MB | 1,31 MB | 3:36, 9,0 GiB | 4:42, 9,0 GiB |
+| `ozeanien` (AU, NZ) | 1,39 GB | 63 313 | 425 MB, 230 MB | 1,47 MB | 0:58, 1,9 GiB | 1:39, 1,9 GiB |
+| zusammen | 58,4 GB | 685 981 | 15,12 GB, 8,21 GB | | | |
 
-Der längste Weg sind `france` und `dach`: Download 13 bzw. 11 min, Randwege, Übergabe, Kacheln. Randwege je Region
-höchstens 33 MB (`mitte`). Platte: 88 GB frei, nach dem Aufräumen 110 GB. Ortsverzeichnis Europa: 1 094 088 Orte in
+Den meisten Speicher braucht `suedamerika` (9,0 GiB), die größte Kachel ist `12/1128/1619` in `usa-sued` (1,98 MB).
+Randwege je Region höchstens 33 MB (`mitte`), `ozeanien` hat keine. Ortsverzeichnis: 1 643 099 Orte in 6 615 Dateien,
+159 MB, gepackt 53 MB, Bau aus den Ortslisten 8:12 min.
+
+Früherer Probelauf nur mit Europa (Branch `probelauf/europa`, Lauf 41047593278, Auszüge vom 28.10.2026, 45 Auszüge in
+13 Regionen): 207 181 Kacheln, 44 min für alles. Der längste Weg waren `france` und `dach`: Download 13 bzw. 11 min,
+Randwege, Übergabe, Kacheln. Platte: 88 GB frei, nach dem Aufräumen 110 GB. Ortsverzeichnis: 1 094 088 Orte in
 521 Ländern, 1:34 min und 1 GiB im Job `veroeffentlichen`; mit Format 2 (gpxart.com #90) 3 922 Dateien, 96 MB, größter
 Teil 300 kB.
 
@@ -241,8 +254,9 @@ Probelauf mit `dach`, `france`, `monaco` und `andorra` als vier Regionen (Auszü
 Zeiten und Speicher (Max RSS) gelten für den Builder; dazu kommen je Region der Download von Geofabrik (DACH 11 min,
 Frankreich 13 min), die Ortsliste (je gut 2½ min, 0,3 GiB) und die Übergabe des Auszugs als Artefakt (1–7 min). Grenzen:
 16 GB RAM (15 GiB nutzbar), 6 h je Job, je Kachel 25 MiB, je Release-Datei 2 GiB; Platte hatte der Runner im Probelauf
-86 GB frei, gebraucht werden je Job gut 8 GB. Der Speicher wächst mit dem Auszug (gut 1 GiB je GB PBF); bis ≈ 10 GB PBF
-je Region reicht der Runner, die Welt also in Ländern und bei großen Ländern in Geofabriks Teilauszügen.
+86 GB frei, gebraucht werden je Job gut 8 GB. Der Speicher wächst mit dem Auszug, aber je Region verschieden stark: im
+Release `2026-12-04-ab15b4a` von 0,3 GiB je GB PBF (`kanada`) über 1,1 (`dach`) bis 2,2 (`suedamerika`) und 2,5
+(`tuerkei`). Die Größe des Auszugs allein sagt also nicht, ob eine neue Region in den Runner passt.
 
 Frühere Messung, ganz DACH in einem Stück (`dach-261018`, erstes Release): 14 255 Kacheln, 20,8 Mio. Wege und 125 Mio.
 Knoten im PBF, Graph 76,8 Mio. Knoten und 84,2 Mio. Kanten; Builder 7 min 13 s, 6,4 GiB; auf einem Windows-PC
@@ -254,8 +268,8 @@ Byte) und Wege. Das Schneiden in Streifen braucht danach knapp 1 GiB mehr.
 Zu den Kacheln gehören auch Fährlinien aus DACH heraus (z. B. nach Skandinavien); deshalb reicht der gebaute Bereich
 über DACH hinaus.
 
-**Ortsverzeichnis** aller Regionen (Probelauf): 401 263 Orte in 68 Ländern (Bundesländer, Kantone, Régions, dazu
-Liechtenstein, Monaco, Andorra), 423 Dateien, 39,8 MB, Bau aus den Ortslisten 8 s. Französische Namen beginnen oft mit
+**Ortsverzeichnis** von `dach`, `france`, `monaco` und `andorra` (Probelauf): 401 263 Orte in 68 Ländern (Bundesländer,
+Kantone, Régions, dazu Liechtenstein, Monaco, Andorra), 423 Dateien, 39,8 MB, Bau aus den Ortslisten 8 s. Französische Namen beginnen oft mit
 Le/La/Les: In Format 1 hatte `le.json` 74 493 Einträge, 4,6 MB (gzip 1,1 MB), `la.json` 4,3 MB. Seit Format 2
 (gpxart.com #90) sind zu große Teile geteilt: 1 531 Dateien, 39,7 MB, 58 Teile geteilt, größter Teil 298 kB (gzip
 76 kB), z. B. „Le Mans“ in `lema.json` (85 kB), „Landsberg am Lech“ in `land.json` (130 kB).
