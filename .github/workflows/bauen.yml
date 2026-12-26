@@ -446,7 +446,7 @@ jobs:
               groesste_kachel: ($kacheln[0] | map(.groesste_kachel) | max_by(.bytes)),
               regionen: [$kacheln[0][] as $k | ($randwege[0][] | select(.name == $k.name)) as $r
                 | $k + {randwege: ($r | del(.name))} | del(.sha256)],
-              ortsverzeichnis: {format: 1, orte: $orte, dateien: $orte_dateien, bytes: $orte_bytes,
+              ortsverzeichnis: {format: 2, orte: $orte, dateien: $orte_dateien, bytes: $orte_bytes,
                 archiv_bytes: $orte_archiv, dauer: $orte_dauer}}' > wegegraph.json
           cat wegegraph.json
           {
