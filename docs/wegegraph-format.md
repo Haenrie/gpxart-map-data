@@ -184,7 +184,7 @@ Auto, Gesamthinweis „Ohne Wege“), stehen nicht im Graphen.
   - **Unbefestigt:** `surface` unbefestigt (`unpaved`, `gravel`, `compacted`, `dirt`, `ground`, `grass` …); ohne
     `surface` auch `track` (außer `tracktype=grade1`), `path` und `bridleway`.
   - **Schiebestrecke:** `footway` und `pedestrian` ohne `bicycle=yes|designated|permissive`, oder `bicycle=dismount`.
-  - **Bewusste Ergänzungen zu gpxart.com #11** (Henrys Entscheidung im Review zu gpxart.com #18): Beim Rad ist die
+  - **Bewusste Ergänzungen zu gpxart.com #11** (Entscheidung im Review zu gpxart.com #18): Beim Rad ist die
     **Fähre gemieden** (wie zu Fuß), und ein **Reitweg** (`bridleway`) ohne Rad-Freigabe bekommt den Hinweis
     **„Radfahren verboten“**.
   - Bewusst nicht: Steigung (kein Höhenmodell), unbeleuchtete Wege (gpxart.com #11).
