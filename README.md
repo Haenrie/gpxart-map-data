@@ -1,6 +1,6 @@
 # gpxart-map-data
 
-Builder für den **Wegegraphen** von [gpxart.com](https://gpxart.com), dem Planer für Strava-Art: Er liest
+Builder für den **Wegegraphen** von [gpx-art.com](https://gpx-art.com), dem Planer für Strava-Art: Er liest
 OpenStreetMap-Daten (`.osm.pbf`) und schreibt das Wegenetz als z12-Kacheln, in denen der Planer im Browser Routen
 rechnet. Dazu baut er das **Ortsverzeichnis** für die Ortssuche im Planer (Städte, Orte, Dörfer und Stadtteile). Jedes
 Quartal baut ein GitHub-Actions-Lauf hier alle [Regionen](#regionen) (Europa ohne Russland, Amerika, Australien und
