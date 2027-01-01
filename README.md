@@ -14,7 +14,7 @@ Hier liegt nur der Builder. Website, Router und Suche von gpxart.com sind nicht 
 - **Daten:** © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), verfügbar unter der
   [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Wegegraph und Ortsverzeichnis
   (die Dateien in den Releases) sind aus OpenStreetMap abgeleitete Datenbanken und stehen ebenfalls unter der ODbL 1.0.
-- **Code:** GNU Affero General Public License, Version 3 ([LICENSE](LICENSE)), © 2026 Luis Breuer.
+- **Code:** GNU Affero General Public License, Version 3 ([LICENSE](LICENSE)), © 2026 Haenrie.
 
 Beiträge von außen (Pull Requests) nehme ich derzeit nicht an.
 
